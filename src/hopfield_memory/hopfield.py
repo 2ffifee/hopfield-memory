@@ -18,9 +18,6 @@ class HopfieldNetwork:
         if not np.isfinite(weights).all():
             raise ValueError("Weights must be finite")
 
-        if not np.allclose(weights, weights.T):
-            raise ValueError("Weight matrix must be symmetric")
-
         if not np.allclose(np.diag(weights), 0):
             raise ValueError("Weight matrix must have zero diagonal")
 

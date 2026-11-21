@@ -20,19 +20,21 @@ def test_hebbian_weights():
     np.testing.assert_allclose(hebbian_weights(patterns), expected)
 
 
-def test_set_weights_rejects_invalid_matrix():
+def test_set_weights_validation():
     network = HopfieldNetwork(2)
 
-    # Non-zero diagonal
+    # Self-connections are forbidden
     with pytest.raises(ValueError):
         network.set_weights(np.eye(2))
 
-    # Asymmetric matrix
-    with pytest.raises(ValueError):
-        network.set_weights(np.array([
-            [0, 1],
-            [0, 0],
-        ]))
+    # Asymmetric weights are allowed
+    weights = np.array([
+        [0, 1],
+        [0, 0],
+    ])
+
+    network.set_weights(weights)
+    np.testing.assert_array_equal(network.weights, weights)
 
 
 def test_sync_two_cycle():
