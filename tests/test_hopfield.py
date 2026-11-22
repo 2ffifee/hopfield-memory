@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from hopfield_memory.hopfield import HopfieldNetwork
-from hopfield_memory.learning import hebbian_weights
+from hopfield_memory.learning import hebbian_weights, oja_weights
 
 
 def test_hebbian_weights():
@@ -18,6 +18,51 @@ def test_hebbian_weights():
     ])
 
     np.testing.assert_allclose(hebbian_weights(patterns), expected)
+
+
+def test_factorized_hebb_matches_dense_weights():
+    patterns = np.random.default_rng(42).choice([-1, 1], size=(4, 13))
+    dense = hebbian_weights(patterns)
+    factorized = hebbian_weights(patterns, compact=True)
+
+    np.testing.assert_allclose(factorized.to_dense(), dense, atol=1e-15)
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [None, "clamped_output", "clamped_target", "error_output", "error_decay"],
+)
+@pytest.mark.parametrize("mode", ["sync", "async"])
+def test_factorized_recall_matches_dense_recall(variant, mode):
+    rng = np.random.default_rng(42)
+    patterns = rng.choice([-1, 1], size=(3, 13))
+    if variant is None:
+        dense_weights = hebbian_weights(patterns)
+        compact_weights = hebbian_weights(patterns, compact=True)
+    else:
+        dense_weights = oja_weights(patterns, variant=variant)
+        compact_weights = oja_weights(patterns, variant=variant, compact=True)
+    dense = HopfieldNetwork(13, weights=dense_weights)
+    compact = HopfieldNetwork(13, weights=compact_weights)
+
+    for state in rng.choice([-1, 1], size=(4, 13)):
+        dense_history, dense_status = dense.recall(state, mode=mode)
+        compact_history, compact_status = compact.recall(state, mode=mode)
+
+        assert dense_status == compact_status
+        np.testing.assert_array_equal(dense_history, compact_history)
+        np.testing.assert_allclose(compact.energy(state), dense.energy(state), atol=1e-12)
+
+
+def test_large_network_uses_compact_weights_without_a_dense_allocation():
+    pattern = np.ones((1, 60_000), dtype=np.int8)
+    weights = hebbian_weights(pattern, compact=True)
+    network = HopfieldNetwork(60_000, weights=weights)
+    probe = pattern[0].copy()
+    probe[:6000] = -1
+
+    assert network.weights.nbytes < 5_000_000
+    np.testing.assert_array_equal(network.step_sync(probe), pattern[0])
 
 
 def test_set_weights_validation():

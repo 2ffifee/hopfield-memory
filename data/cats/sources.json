@@ -1,0 +1,97 @@
+[
+  {
+    "file": "portrait.jpg",
+    "title": "Portrait of a cat",
+    "author": "Leon Brooks",
+    "license": "Public domain",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_cat.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Portrait_of_a_cat.jpg",
+    "original_size": [
+      2560,
+      1920
+    ],
+    "stored_size": [
+      900,
+      675
+    ],
+    "original_sha256": "5ad6dfd7ef46a5227c8ae2cac2464e9eca372e887c668155b89a224d4bd502ee",
+    "stored_sha256": "23756b49973ba1815e7e6c98c5d9aeb689ef8e38efbd060a95e6dbe55219e2a5",
+    "preparation": "EXIF orientation applied; longest side limited to 900 pixels; stored as JPEG at quality 92."
+  },
+  {
+    "file": "joris.jpg",
+    "title": "Cat portrait",
+    "author": "Roy Tanck",
+    "license": "CC0 1.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cat_portrait_(17236370444).jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Cat_portrait_%2817236370444%29.jpg",
+    "original_size": [
+      4272,
+      2848
+    ],
+    "stored_size": [
+      900,
+      600
+    ],
+    "original_sha256": "c487739249ba035ef6474857b2ab7684cabd2e1450309e0c769b8fb774fa3557",
+    "stored_sha256": "21fc294be0d4c9467c0ccf3f06ae5ecc2589c8479e105cffb0bdd5d9f229a9f9",
+    "preparation": "EXIF orientation applied; longest side limited to 900 pixels; stored as JPEG at quality 92."
+  },
+  {
+    "file": "domestic.jpg",
+    "title": "Domestic Cat",
+    "author": "Halved sandwich",
+    "license": "Public domain",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Domestic_Cat.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Domestic_Cat.jpg",
+    "original_size": [
+      1600,
+      1200
+    ],
+    "stored_size": [
+      900,
+      675
+    ],
+    "original_sha256": "79324705e38f9b679d299d64ea10a211334be0e332103438033a6bc04e09838d",
+    "stored_sha256": "78f6841b7c2e92c8b8d54d75a30c1fa040ec9c5c833b3b182c71cd530949c4e6",
+    "preparation": "EXIF orientation applied; longest side limited to 900 pixels; stored as JPEG at quality 92."
+  },
+  {
+    "file": "dedication.jpg",
+    "title": "Cat public domain dedication",
+    "author": "Dlls",
+    "license": "Public domain",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cat_public_domain_dedication.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Cat_public_domain_dedication.jpg",
+    "original_size": [
+      3403,
+      2249
+    ],
+    "stored_size": [
+      900,
+      595
+    ],
+    "original_sha256": "4a089fbc035a6324c35c09f02c39a8e06c62e29bc60d0a1f5526fea7e679a721",
+    "stored_sha256": "13199b054ed958e7a744e82ec1bfb9e65d433bd32dd80bb1ba4ecfab7c4c831e",
+    "preparation": "EXIF orientation applied; longest side limited to 900 pixels; stored as JPEG at quality 92."
+  },
+  {
+    "file": "gato.jpg",
+    "title": "Gato (Dominio Público)",
+    "author": "DogeGamer2015MZT",
+    "license": "CC0 1.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Gato_(Dominio_P%C3%BAblico).jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Gato_%28Dominio_P%C3%BAblico%29.jpg",
+    "original_size": [
+      4160,
+      3120
+    ],
+    "stored_size": [
+      900,
+      675
+    ],
+    "original_sha256": "c7006f785ba9b801a37d7b6c02f660d4198c7076d1d7b68c1535d5710844fa55",
+    "stored_sha256": "7248847c5f91192accb8d8168cedbcc82e922546df5a9affeae9a9a096ebfe33",
+    "preparation": "EXIF orientation applied; longest side limited to 900 pixels; stored as JPEG at quality 92."
+  }
+]

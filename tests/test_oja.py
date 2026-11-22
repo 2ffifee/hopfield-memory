@@ -32,6 +32,20 @@ def test_oja_uses_linear_response_only_in_the_decay_term():
 
 
 @pytest.mark.parametrize(
+    "variant",
+    ["clamped_output", "clamped_target", "error_output", "error_decay"],
+)
+def test_factorized_oja_matches_dense_training(variant):
+    patterns = np.random.default_rng(7).choice([-1, 1], size=(3, 11))
+    parameters = {"variant": variant, "epochs": 25, "learning_rate": 0.3}
+    dense = oja_weights(patterns, **parameters)
+    factorized = oja_weights(patterns, compact=True, **parameters)
+
+    np.testing.assert_allclose(factorized.to_dense(), dense, atol=1e-12)
+    np.testing.assert_array_equal(np.diag(factorized.to_dense()), 0)
+
+
+@pytest.mark.parametrize(
     ("variant", "expected_weight"),
     [
         ("clamped_output", 0.1996),
