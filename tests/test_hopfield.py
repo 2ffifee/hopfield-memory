@@ -23,11 +23,9 @@ def test_hebbian_weights():
 def test_set_weights_validation():
     network = HopfieldNetwork(2)
 
-    # Self-connections are forbidden
     with pytest.raises(ValueError):
         network.set_weights(np.eye(2))
 
-    # Asymmetric weights are allowed
     weights = np.array([
         [0, 1],
         [0, 0],
@@ -35,6 +33,28 @@ def test_set_weights_validation():
 
     network.set_weights(weights)
     np.testing.assert_array_equal(network.weights, weights)
+
+
+@pytest.mark.parametrize("scale", [1e-14, 1.0, 1e14])
+@pytest.mark.parametrize("mode", ["sync", "async"])
+def test_zero_signal_preserves_the_pixel_despite_rounding(scale, mode):
+    network = HopfieldNetwork(4)
+    weights = np.zeros((4, 4))
+    weights[0, 1:] = [0.1, 0.2, -0.3]
+    network.set_weights(weights * scale)
+    state = np.array([-1, 1, 1, 1])
+
+    history, status = network.recall(state, mode=mode)
+
+    assert status == "stable"
+    np.testing.assert_array_equal(history[-1], state)
+
+
+def test_small_nonzero_signals_still_change_the_state():
+    network = HopfieldNetwork(2)
+    network.set_weights(np.array([[0, 1e-16], [1e-16, 0]]))
+
+    np.testing.assert_array_equal(network.step_sync(np.array([1, -1])), [-1, 1])
 
 
 def test_sync_two_cycle():

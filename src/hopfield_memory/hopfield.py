@@ -8,6 +8,7 @@ class HopfieldNetwork:
 
         self.n_neurons = n_neurons
         self.weights = np.zeros((n_neurons, n_neurons), dtype=float)
+        self.signal_tolerance = np.zeros(n_neurons, dtype=float)
 
     def set_weights(self, weights: np.ndarray) -> None:
         weights = np.asarray(weights, dtype=float)
@@ -22,14 +23,19 @@ class HopfieldNetwork:
             raise ValueError("Weight matrix must have zero diagonal")
 
         self.weights = weights.copy()
+        self.signal_tolerance = (
+            np.finfo(float).eps
+            * self.n_neurons
+            * np.sum(np.abs(self.weights), axis=1)
+        )
 
     def step_sync(self, state: np.ndarray) -> np.ndarray:
         signals = self.weights @ state
 
         return np.where(
-            signals > 0,
+            signals > self.signal_tolerance,
             1,
-            np.where(signals < 0, -1, state),
+            np.where(signals < -self.signal_tolerance, -1, state),
         )
 
     def step_async(self, state: np.ndarray) -> np.ndarray:
@@ -38,9 +44,9 @@ class HopfieldNetwork:
         for i in range(self.n_neurons):
             signal = self.weights[i] @ new_state
 
-            if signal > 0:
+            if signal > self.signal_tolerance[i]:
                 new_state[i] = 1
-            elif signal < 0:
+            elif signal < -self.signal_tolerance[i]:
                 new_state[i] = -1
 
         return new_state

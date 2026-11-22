@@ -1,4 +1,7 @@
+from typing import Literal
+
 import numpy as np
+
 
 def hebbian_weights(patterns: np.ndarray) -> np.ndarray:
     patterns = np.asarray(patterns, dtype=float)
@@ -16,11 +19,19 @@ def hebbian_weights(patterns: np.ndarray) -> np.ndarray:
 
     return weights
 
+
 def oja_weights(
     patterns: np.ndarray,
-    learning_rate: float = 0.01,
+    learning_rate: float = 1.0,
     epochs: int = 100,
     seed: int = 42,
+    *,
+    variant: Literal[
+        "clamped_output",
+        "clamped_target",
+        "error_output",
+        "error_decay",
+    ] = "clamped_output",
 ) -> np.ndarray:
     patterns = np.asarray(patterns, dtype=float)
 
@@ -33,31 +44,48 @@ def oja_weights(
     if not np.isfinite(learning_rate) or learning_rate <= 0:
         raise ValueError("Learning rate must be positive and finite")
 
-    if not isinstance(epochs, (int, np.integer)) or epochs <= 0:
+    if (
+        isinstance(epochs, (bool, np.bool_))
+        or not isinstance(epochs, (int, np.integer))
+        or epochs <= 0
+    ):
         raise ValueError("Epochs must be a positive integer")
+
+    variants = ("clamped_output", "clamped_target", "error_output", "error_decay")
+    if variant not in variants:
+        raise ValueError(f"Unknown Oja variant: {variant!r}; choose from {variants}")
 
     n_neurons = patterns.shape[1]
     rng = np.random.default_rng(seed)
-
-    # Oja needs non-zero initial weights
-    weights = rng.normal(
-        0,
-        1 / np.sqrt(n_neurons),
-        size=(n_neurons, n_neurons),
-    )
-    np.fill_diagonal(weights, 0)
-
+    weights = np.zeros((n_neurons, n_neurons), dtype=float)
     eta = learning_rate / n_neurons
 
-    for _ in range(epochs):
-        for pattern in patterns[rng.permutation(len(patterns))]:
-            output = weights @ pattern
+    with np.errstate(over="raise", invalid="raise"):
+        for _ in range(epochs):
+            for index in rng.permutation(len(patterns)):
+                pattern = patterns[index]
+                output = weights @ pattern
+                error = pattern - output
 
-            weights += eta * (
-                np.outer(output, pattern)
-                - output[:, None] ** 2 * weights
-            )
+                if variant == "clamped_output":
+                    activity, decay = pattern, output
+                elif variant == "clamped_target":
+                    activity, decay = pattern, pattern
+                elif variant == "error_output":
+                    activity, decay = error, output
+                else:
+                    activity, decay = error, error
 
-            np.fill_diagonal(weights, 0)
+                weights += eta * (
+                    np.outer(activity, pattern)
+                    - decay[:, None] ** 2 * weights
+                )
+
+                np.fill_diagonal(weights, 0)
+
+    if not np.isfinite(weights).all():
+        raise FloatingPointError(
+            "Training produced non-finite weights; reduce the learning rate"
+        )
 
     return weights
